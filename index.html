@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; script-src 'sha256-PkmKsjJwioEyj2yNT7+oFc3HB6Bx82xw0/6jpG0dDp4='; style-src 'sha256-cGbRsbKmhmWkh4OZliY4Nofv1edQa55xXEAZH4r7LeM='">
+  <title>打開筆記</title>
+  <style>
+    :root { color-scheme: light dark; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      font: 1.125rem system-ui, sans-serif;
+      background: Canvas;
+      color: CanvasText;
+    }
+    main { padding: 1.5rem; text-align: center; }
+    a { display: inline-block; padding: 1rem 1.5rem; border: 2px solid; border-radius: .6rem; }
+    a[hidden] { display: none; }
+  </style>
+</head>
+<body>
+  <main>
+    <p id="invalid-link">這個連結打不開</p>
+    <a id="open-note" hidden>打開筆記</a>
+  </main>
+  <script>
+    const params = new URLSearchParams(location.hash.slice(1));
+    const vault = params.get("vault");
+    const file = params.get("file");
+    if (["Green", "Green Music"].includes(vault) && file?.trim()
+        && !/^[\/\\]/.test(file) && !file.split(/[\/\\]/).includes("..")) {
+      const target = `obsidian://open?vault=${encodeURIComponent(vault)}&file=${encodeURIComponent(file)}`;
+      const link = document.getElementById("open-note");
+      link.href = target;
+      link.hidden = false;
+      document.getElementById("invalid-link").hidden = true;
+      location.href = target;
+    }
+  </script>
+</body>
+</html>
