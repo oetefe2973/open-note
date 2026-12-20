@@ -5,8 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; script-src 'sha256-PkmKsjJwioEyj2yNT7+oFc3HB6Bx82xw0/6jpG0dDp4='; style-src 'sha256-cGbRsbKmhmWkh4OZliY4Nofv1edQa55xXEAZH4r7LeM='">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; script-src 'sha256-VainnZHDZf0qABmtgX9OTkQn336xq13SwwHiNZZvXgk=' https://telegram.org; style-src 'sha256-cGbRsbKmhmWkh4OZliY4Nofv1edQa55xXEAZH4r7LeM='">
   <title>打開筆記</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root { color-scheme: light dark; }
     body {
@@ -29,7 +30,8 @@
     <a id="open-note" hidden>打開筆記</a>
   </main>
   <script>
-    const params = new URLSearchParams(location.hash.slice(1));
+    const raw = location.search.length > 1 ? location.search.slice(1) : location.hash.slice(1);
+    const params = new URLSearchParams(raw);
     const vault = params.get("vault");
     const file = params.get("file");
     if (["Green", "Green Music"].includes(vault) && file?.trim()
@@ -39,7 +41,16 @@
       link.href = target;
       link.hidden = false;
       document.getElementById("invalid-link").hidden = true;
-      location.href = target;
+      const tg = window.Telegram && window.Telegram.WebApp;
+      if (tg && tg.initData && params.get("via") !== "direct") {
+        // 在 Telegram 的小視窗裡：請 Telegram 用外部瀏覽器開同一頁，再把小視窗關掉。
+        const page = location.origin + location.pathname
+          + "#vault=" + encodeURIComponent(vault) + "&file=" + encodeURIComponent(file);
+        tg.openLink(page);
+        tg.close();
+      } else {
+        location.href = target;
+      }
     }
   </script>
 </body>
